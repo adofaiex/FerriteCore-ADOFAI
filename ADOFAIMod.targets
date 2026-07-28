@@ -59,7 +59,7 @@
   </Target>
 
   <Target Name="DeployAndLaunch" AfterTargets="CopyToOut"
-          Condition="'$(Loader)' != '' AND '$(GameExePath)' != '' AND '$(GameExePath)' != '/home/xbouo/.local/share/Steam/steamapps/common/A Dance of Fire and Ice/ADanceOfFireAndIce' AND Exists('$(GameExePath)')">
+          Condition="'$(Loader)' != '' AND '$(GameExePath)' != '' AND Exists('$(GameExePath)')">
     <PropertyGroup>
       <GameDir>$([System.IO.Path]::GetDirectoryName($(GameExePath)))</GameDir>
       <ModName>$(AssemblyName.Replace('.Core','').Replace('.Loader.UMM','').Replace('.Loader.Melon','').Replace('.Loader.BepInEx','').Replace('.Loader.Doorstop',''))</ModName>
@@ -67,12 +67,16 @@
       <DeployDir Condition="'$(Loader)' == 'ML'">$(GameDir)/Mods/</DeployDir>
       <DeployDir Condition="'$(Loader)' == 'BepInEx'">$(GameDir)/BepInEx/plugins/$(ModName)/</DeployDir>
       <DeployDir Condition="'$(Loader)' == 'Doorstop'">$(GameDir)/</DeployDir>
+      <LoaderSuffix Condition="'$(Loader)' == 'UMM'">.Loader.UMM</LoaderSuffix>
+      <LoaderSuffix Condition="'$(Loader)' == 'ML'">.Loader.Melon</LoaderSuffix>
+      <LoaderSuffix Condition="'$(Loader)' == 'BepInEx'">.Loader.BepInEx</LoaderSuffix>
+      <LoaderSuffix Condition="'$(Loader)' == 'Doorstop'">.Loader.Doorstop</LoaderSuffix>
       <IsWindows Condition="'$(OS)' == 'Windows_NT'">true</IsWindows>
     </PropertyGroup>
 
     <ItemGroup>
-      <DeployFiles Include="$(ProjectDir)out\*.dll;$(ProjectDir)out\*.json;$(ProjectDir)out\*.ini" />
-      <DeployResources Include="$(ProjectDir)out\Resources\**\*" Exclude="$(ProjectDir)out\Resources\**\*\" />
+      <DeployFiles Include="$(ProjectDir)out/*.dll;$(ProjectDir)out/*.json;$(ProjectDir)out/*.ini" />
+      <DeployResources Include="$(ProjectDir)out/Resources/**/*" Exclude="$(ProjectDir)out/Resources/**/*/" />
     </ItemGroup>
 
     <MakeDir Directories="$(DeployDir)Resources/" />
@@ -80,8 +84,8 @@
     <Copy SourceFiles="@(DeployResources)" DestinationFolder="$(DeployDir)Resources/%(RecursiveDir)" SkipUnchangedFiles="true" />
     <Message Text="Deployed [$(Loader)] → $(DeployDir)" Importance="high" />
 
-    <Exec Command="start &quot;&quot; &quot;$(GameExePath)&quot;" IgnoreExitCode="true" Condition="'$(IsWindows)' == 'true'" />
-    <Exec Command="nohup &quot;$(GameExePath)&quot; &gt; /dev/null 2&gt;&amp;1 &amp;" IgnoreExitCode="true" Condition="'$(IsWindows)' != 'true'" />
+    <Exec Command="start &quot;&quot; &quot;$(GameExePath)&quot;" WorkingDirectory="$(GameDir)" IgnoreExitCode="true" Condition="'$(IsWindows)' == 'true' AND $(AssemblyName.EndsWith('$(LoaderSuffix)'))" />
+    <Exec Command="&quot;$(GameExePath)&quot;" WorkingDirectory="$(GameDir)" IgnoreExitCode="true" Condition="'$(IsWindows)' != 'true' AND $(AssemblyName.EndsWith('$(LoaderSuffix)'))" />
   </Target>
 
 </Project>

@@ -10,7 +10,27 @@ namespace FerriteCore
         public static IHandler Handler { get; private set; } = null!;
         public static Harmony? Harmony { get; private set; }
         public static Settings Settings { get; private set; } = null!;
-        public static bool IsIridiumLoaded { get; private set; }
+        private static bool _iridiumDetected;
+        public static bool IsIridiumLoaded
+        {
+            get
+            {
+                if (!_iridiumDetected)
+                {
+                    foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        var name = asm.GetName().Name;
+                        if (name != null && name.Contains("Iridium"))
+                        {
+                            _iridiumDetected = true;
+                            Handler?.Log("[FerriteCore] Iridium detected — overlapping features disabled");
+                            break;
+                        }
+                    }
+                }
+                return _iridiumDetected;
+            }
+        }
 
         private static string _lastSettingsJson = string.Empty;
 
@@ -19,13 +39,9 @@ namespace FerriteCore
             Handler = handler;
             Settings = handler.LoadSettings<Settings>();
             Harmony = new Harmony(handler.ModId);
+            PatchManager.SetHarmony(Harmony);
 
-            IsIridiumLoaded = DetectIridium();
-            if (IsIridiumLoaded)
-            {
-                Handler.Log("[FerriteCore] Iridium detected — overlapping features disabled");
-                Settings.L1.sleepOffscreenRenderers = false;
-            }
+            // Iridium detection is lazy — checked on first IsIridiumLoaded access
 
             handler.OnToggle += OnToggle;
             handler.OnGUI += OnGUI;
@@ -38,31 +54,18 @@ namespace FerriteCore
             return true;
         }
 
-        private static bool DetectIridium()
-        {
-            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                var name = asm.GetName().Name;
-                if (name != null && name.Contains("Iridium"))
-                    return true;
-            }
-            return false;
-        }
-
         private static void OnToggle(bool value)
         {
             if (value)
             {
                 Handler.Log("[FerriteCore] enabled");
-                if (Harmony != null)
-                    Harmony.PatchAll(Assembly.GetExecutingAssembly());
                 L0SafePatches.Apply();
+                PatchManager.ApplyAll();
             }
             else
             {
                 Handler.Log("[FerriteCore] disabled");
-                if (Harmony != null)
-                    Harmony.UnpatchSelf();
+                PatchManager.RemoveAll();
                 L0SafePatches.Revert();
             }
         }
@@ -75,11 +78,9 @@ namespace FerriteCore
             if (currentJson != _lastSettingsJson)
             {
                 _lastSettingsJson = currentJson;
-                if (Harmony != null)
-                {
-                    Handler.Log("[FerriteCore] settings changed — reapplying");
-                    L0SafePatches.Apply();
-                }
+                Handler.Log("[FerriteCore] settings changed — reapplying");
+                L0SafePatches.Apply();
+                PatchManager.ReapplyAll();
             }
         }
 
@@ -88,6 +89,7 @@ namespace FerriteCore
             Handler.SaveSettings(Settings);
             _lastSettingsJson = SerializeSettings();
             L0SafePatches.Apply();
+            PatchManager.ReapplyAll();
         }
 
         private static string SerializeSettings()

@@ -21,7 +21,9 @@
   <Import Project="..\ADOFAIMod.targets" Condition="Exists('..\ADOFAIMod.targets')" />
 
   <ItemGroup>
-    <PackageReference Include="HarmonyX" Version="2.10.1" />
+    <Reference Include="0Harmony">
+      <HintPath>$(ProjectDir)../lib/ModManager/0Harmony.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>

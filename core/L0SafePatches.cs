@@ -64,7 +64,7 @@ namespace FerriteCore
                 Time.maximumDeltaTime = _origMaxDT;
 
             if (s.reducePhysicsQueries)
-                Physics2D.autoSimulation = true;
+                Physics2D.simulationMode = SimulationMode2D.Script;
 
             if (s.tuneAudioBuffer)
                 ApplyAudioBuffer(s.audioBufferSize);
