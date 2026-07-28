@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net481</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RootNamespace>FerriteCore.Loaders</RootNamespace>
+    <AssemblyName>FerriteCore.Loader.BepInEx</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Description>Optimization mod for ADOFAI</Description>
+    <Company>Xbouo</Company>
+    <Version>1.0.0</Version>
+    <Copyright>Copyright © 2026 Xbouo</Copyright>
+    <OutputPath>..\..\bin\$(Configuration)\loaders\bepinex\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GameExePath>/home/xbouo/.local/share/Steam/steamapps/common/A Dance of Fire and Ice/ADanceOfFireAndIce</GameExePath>
+    <ManagedAssembliesDir>$(ProjectDir)../../lib/v2.9.8/</ManagedAssembliesDir>
+    <ModManagerDir>$(ProjectDir)../../lib/ModManager/</ModManagerDir>
+  </PropertyGroup>
+
+  <Import Project="..\..\ADOFAIMod.targets" Condition="Exists('..\..\ADOFAIMod.targets')" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\core\FerriteCore.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx">
+      <HintPath>$(ModManagerDir)\BepInEx\core\BepInEx.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(ProjectDir)../../lib/ModManager/MelonLoader/net6/Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(ModManagerDir)\BepInEx\core\0Harmony.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(ManagedAssembliesDir)\UnityEngine.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ManagedAssembliesDir)\UnityEngine.CoreModule.dll</HintPath>
+    </Reference>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(ProjectDir)../../lib/v3.3.1/Assembly-CSharp.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

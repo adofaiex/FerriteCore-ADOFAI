@@ -1,0 +1,12 @@
+{
+  "Id": "FerriteCore",
+  "DisplayName": "FerriteCore",
+  "Author": "Xbouo",
+  "Version": "1.0.0",
+  "ManagerVersion": "0.27.0",
+  "Requirements": [],
+  "AssemblyName": "FerriteCore.Loader.UMM.dll",
+  "EntryMethod": "FerriteCore.Loaders.UmmEntry.Load",
+  "HomePage": "",
+  "Repository": ""
+}

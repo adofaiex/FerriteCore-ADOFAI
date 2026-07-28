@@ -1,0 +1,40 @@
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+x64/
+x86/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+out/
+dist/
+
+# NuGet
+*.nupkg
+packages/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.sln.iml
+*.suo
+*.user
+
+# Build artifacts
+*.exe
+*.pdb
+*.binlog
+
+# Cloned libs (pinned via git submodule or manual clone, not tracked here)
+lib/
+
+# Decompiled sources (for reference only, not part of build)
+.adofai/
+
+# OS junk
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
